@@ -1,0 +1,10 @@
+const express = require('express');
+const tradingRoutes = require('./routes/tradingRoutes');
+const app = express();
+app.use(express.json());
+const swaggerUi = require('swagger-ui-express');
+const YAML = require('yamljs');
+const swaggerDocument = YAML.load('./docs/trading-api.yml');
+app.use('/api', tradingRoutes);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+module.exports = app;

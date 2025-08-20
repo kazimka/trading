@@ -1,0 +1,53 @@
+openapi: 3.0.0
+info:
+   title: Trading API
+   version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+paths:
+   /buy:
+      post:
+         summary: Purchase shares
+         requestBody:
+            required: true
+            content:
+               application/json:
+                  schema:
+                     type: object
+                     properties:
+                        userId:
+                           type: string
+                        shareSymbol:
+                           type: string
+                        quantity:
+                           type: integer
+         responses:
+            '200':
+               description: Shares purchased successfully
+            '400':
+               description: Not enough shares available
+            '500':
+               description: Database operation failed
+   /sell:
+      post:
+         summary: Sell shares
+         requestBody:
+            required: true
+            content:
+               application/json:
+                  schema:
+                     type: object
+                     properties:
+                        userId:
+                           type: string
+                        shareSymbol:
+                           type: string
+                        quantity:
+                           type: integer
+         responses:
+            '200':
+               description: Shares sold successfully
+            '400':
+               description: Not enough shares in portfolio to sell
+            '500':
+               description: Database operation failed

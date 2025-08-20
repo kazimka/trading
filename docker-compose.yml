@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: eva-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: eva_trading
+      MYSQL_USER: eva_user
+      MYSQL_PASSWORD: eva_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./src/prisma/migrations:/docker-entrypoint-initdb.d
+    networks:
+      - eva-network
+    command: --default-authentication-plugin=mysql_native_password
+
+  app:
+    build:
+      context: ./src
+      dockerfile: Dockerfile
+    container_name: eva-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: mysql://eva_user:eva_password@mysql:3306/eva_trading
+      NODE_ENV: development
+    depends_on:
+      - mysql
+    networks:
+      - eva-network
+    volumes:
+      - ./src:/app
+      - ./docs:/app/docs
+      - /app/node_modules
+
+volumes:
+  mysql_data:
+
+networks:
+  eva-network:
+    driver: bridge
